@@ -33,8 +33,50 @@ const AuthProvider = ({children}) => {
     }
     const logout = ()=>{
         setLoading(true);
+        return signOut(auth);
+    }
 
-    return <AuthContext.Provider value={{ user, loading, createUser, loginUser, updateUser, googleLogin, logout }}>{children}</AuthContext.Provider>;
+    useEffect(()=>{
+        const unsubscribe = onAuthStateChanged(auth, async currentUser=>{
+            setUser(currentUser);
+
+            if(currentUser){
+                const userInfo = {email:currentUser.email}
+                try {
+                    const {data} = await axiosCommon.post('/jwt',userInfo)
+                    // console.log(data);
+                    localStorage.setItem('Token',data.token);
+                } catch (error) {
+                    console.log(error.message);
+                }
+
+            }else{
+                localStorage.removeItem('Token')
+            }
+            setLoading(false);
+        })
+        return ()=>{
+            unsubscribe();
+        }
+    },[axiosCommon])
+
+    const shareTools ={
+        user,
+        loading,
+        createUser,
+        loginUser,
+        updateUser,
+        logout,
+        setUser,
+        googleLogin
+    }
+    return (
+        <div>
+            <AuthContext.Provider value={shareTools}>
+                {children}
+            </AuthContext.Provider>
+        </div>
+    );
 };
 
 export default AuthProvider;
