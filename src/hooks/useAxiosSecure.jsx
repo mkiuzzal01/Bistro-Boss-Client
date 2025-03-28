@@ -16,7 +16,20 @@ const useAxiosSecure = () => {
         // console.log("request stop by interceptor",token);
         return config;
     },(error)=>{
+        return Promise.reject(error);
+    });
 
+    axiosSecure.interceptors.response.use((config)=>{
+        return config;
+    }, async (error)=>{
+        const status = error.response.status;
+        if(status == 401 || status == 403){
+           await logout();
+            navigate('/Login');
+        }
+        // console.log(status);
+        return Promise.reject(error);
+    })
     return axiosSecure;
 };
 
