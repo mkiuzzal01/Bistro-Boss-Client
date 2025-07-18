@@ -44,7 +44,72 @@ const router = createBrowserRouter([
         element: <Registration></Registration>,
       },
     ],
-
+  },
+  {
+    path: "/Dashboard",
+    element: (
+      <PrivateRoutes>
+        <Dashboard></Dashboard>
+      </PrivateRoutes>
+    ),
+    children: [
+      //normal user routes
+      {
+          path:'User_Home',
+          element:<User_Home></User_Home>,
+      },
+      {
+        path: "Cart",
+        element: <Cart></Cart>,
+      },
+      {
+        path:"Payment",
+        element:<Payment></Payment>
+      },
+      {
+       path:'Payment_History',
+       element:<Payment_History></Payment_History>
+      },
+      //Admin Related Route
+      {
+        path:'Admin_Home',
+        element:<AdminRoute><Admin_Home></Admin_Home></AdminRoute>
+      },
+      {
+        path: "All_Users",
+        element: (
+          <AdminRoute>
+            <All_Users></All_Users>
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "Add_Items",
+        element: (
+          <AdminRoute>
+            <Add_Items></Add_Items>
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "Manage_Items",
+        element: (
+          <AdminRoute>
+            <Manage_Items></Manage_Items>
+          </AdminRoute>
+        ),
+      },
+      {
+        path:"Update_Menu_Item/:id",
+        loader:({params})=> fetch(`http://localhost:5000/menu/${params.id}`),
+        element: (
+          <AdminRoute>
+            <Update_Menu_Item></Update_Menu_Item>
+          </AdminRoute>
+        ),
+      },
+    ],
+  },
 ]);
 
 export default router;
